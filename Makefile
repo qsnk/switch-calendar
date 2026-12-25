@@ -59,7 +59,7 @@ CXXFLAGS	:= $(CFLAGS) -fno-rtti -fno-exceptions
 ASFLAGS	:=	-g $(ARCH)
 LDFLAGS	=	-specs=$(DEVKITPRO)/libnx/switch.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
 
-LIBS 	:= -lglad -lEGL -lglfw3 -lglapi -ldrm_nouveau -lnx -lm # -lglad -lEGL -lglapi -ldrm_nouveau -lnx -lm
+LIBS 	:= -lnx -lm
 
 
 #---------------------------------------------------------------------------------

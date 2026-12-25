@@ -1,14 +1,18 @@
-#include <stdio.h>
+#include <iostream>
+#include <format>
+// #include <print>
 #include <time.h>
 
 #include <switch.h>
 
-#include "cursor.h"
+#include "cursor.hpp"
 
 const int CONSOLE_WIDTH = 80;
 const int CONSOLE_HEIGHT = 40;
 
-char* monthFromInt(int mon) {
+static auto DAYS_OF_WEEKS = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
+
+std::string monthFromInt(int mon) {
     switch (mon + 1) {
         case 1: return "January";
         case 2: return "February";
@@ -26,7 +30,7 @@ char* monthFromInt(int mon) {
     }
 }
 
-char* weekDayFromInt(int wday) {
+std::string weekDayFromInt(int wday) {
     switch (wday) {
         case 0: return "Sun";
         case 1: return "Mon";
@@ -49,6 +53,17 @@ int getNumDaysInMonth(int year, int mon) {
     return t.tm_mday;
 }
 
+void printHeader(struct tm* t) {
+    // Print Mon, Year & days of week 
+    std::cout << std::format("{}, {}\n\n", monthFromInt(t->tm_mon), t->tm_year + 1900);
+
+    for (auto day: DAYS_OF_WEEKS) {
+        std::cout << std::format("|{:^5}|", day);
+    }
+
+    std::cout << std::endl;
+}
+
 void renderMonth(struct tm* t) {
     int centerY = (int)(CONSOLE_HEIGHT / 2);
     int offset = t->tm_wday > 0 ? t->tm_wday - 1 : 6;
@@ -60,23 +75,23 @@ void renderMonth(struct tm* t) {
     // Move cursor to {x=7; y=20}
     cursorMoveToPosition(10, centerY);
 
-    // Print Mon, Year & days of week 
-    printf("%s, %d\n\n", monthFromInt(t->tm_mon), t->tm_year + 1900);
-    printf("Mon Tue Wed Thu Fri Sat Sun\n");
+    printHeader(t);
     
     for (int i = 0; i < offset; i++) {
-        cursorMoveRight(4); // move cursor 4 columns right (3 chars for week day and 1 between it)
+        std::cout << std::format("|{:^5}|", "");
     }
     
     for (int day = 1; day <= getNumDaysInMonth(t->tm_year, t->tm_mon); day++) {
-        if (sinceMonday % 7 == 0) { 
+        if (sinceMonday != 0 && sinceMonday % 7 == 0) { 
             sinceMonday = 0;
-            printf("\n\r");
+            std::cout << std::endl;
         }
 
-        cursorMoveRight(1);
-        printf("%02d", day);
-        cursorMoveRight(1);
+        std::cout << std::format("|{:^5}|", day);
+
+        // cursorMoveRight(1);
+        // printf("%02d", day);
+        // cursorMoveRight(1);
         
         // printf("\x1b[1C%02d", day); // move cursor 1 column right and print day
         // printf("\x1b[1C"); // move cursor 1 columns right (space between week days)
@@ -86,14 +101,14 @@ void renderMonth(struct tm* t) {
  
 int main() {
     PadState pad;
-    PrintConsole* console = NULL;
+    PrintConsole* console = nullptr;
     ConsoleCursor* cursor = cursorInit(0, 0);
 
     consoleInit(console);
     padConfigureInput(1, HidNpadStyleSet_NpadStandard);
     padInitializeDefault(&pad);
     
-    time_t timestamp = time(NULL);
+    time_t timestamp = time(nullptr);
     struct tm* localt = localtime(&timestamp);
     localt->tm_mday = 1;
     mktime(localt);
